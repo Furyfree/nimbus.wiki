@@ -3,6 +3,9 @@
 Install **Fedora 44 Everything/netinstall, x86_64**, from official Fedora
 media. Boot in **UEFI** mode and keep Secure Boot enabled on hardware.
 
+Alternatively, the [prebuilt ISO](Prebuilt-ISO) installs the same layout
+without the manual partitioning steps below.
+
 Follow the installer sections left to right, then move down.
 
 ## 1. Keyboard

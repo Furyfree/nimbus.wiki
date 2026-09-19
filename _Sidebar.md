@@ -1,5 +1,6 @@
 - [Home](Home)
 - [Installation](Installation)
+- [Prebuilt ISO](Prebuilt-ISO)
 - [Commands](Commands)
 - [Postinstall tasks](Postinstall)
 - [Hardware](Hardware)

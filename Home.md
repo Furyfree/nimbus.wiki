@@ -15,6 +15,9 @@ runs the update workflow. Nimbus connects these tools where needed.
 
 ## Install
 
+Prefer a ready partition layout? Install Fedora from the
+[prebuilt ISO](Prebuilt-ISO) first, then continue here.
+
 Stable (follows `main`):
 
 ~~~sh
