@@ -1,7 +1,9 @@
 # Fedora installation
 
 Install **Fedora 44 Everything/netinstall, x86_64**, from official Fedora
-media. Boot in **UEFI** mode and keep Secure Boot enabled on hardware.
+media. Boot in **UEFI** mode and keep Secure Boot enabled on hardware with
+its default settings; do not select a vendor Custom/Maximum Security preset
+(see [Hardware](Hardware)).
 
 Alternatively, the [prebuilt ISO](Prebuilt-ISO) installs the same layout
 without the manual partitioning steps below.

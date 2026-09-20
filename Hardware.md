@@ -15,6 +15,7 @@ leave matching values alone. Menu names vary with BIOS version.
 | Settings > Advanced | MSI Driver Utility Installer | Disabled |
 | Settings > Security > Secure Boot | Secure Boot | Enabled |
 | Settings > Security > Secure Boot | Secure Boot Mode | Standard |
+| Settings > Security > Secure Boot | Secure Boot Preset | Default / Standard |
 | Settings > Security > Trusted Computing | Security Device Support | Enable |
 | Settings > Security > Trusted Computing | TPM Device Selection | fTPM 2.0 |
 | Settings > Security > Trusted Computing | SHA256 PCR Bank | Enabled |
@@ -29,6 +30,14 @@ disabled until the base installation is reliable. Inspect cooling and power
 limits before changing them; a water-cooler preset can raise them
 substantially. Preserve the storage mode (VMD/RAID/AHCI) the installed
 systems use; changing it can stop Windows from booting.
+
+Keep Secure Boot in its default configuration: Mode **Standard**, factory
+keys, and the default preset. Do not switch to a Custom/Maximum Security
+preset. MSI firmware with that combination has been observed to stop
+exposing Secure Boot to Linux: `mokutil --sb-state` reports unsupported,
+`bootctl` reports disabled (unsupported), and `nimbus postinstall fde`
+refuses TPM enrollment because the firmware mode cannot be confirmed. MOK
+enrollment and signed kernels work normally in Standard mode.
 
 Set **UEFI Hard Disk Drive BBS Priorities > Boot Option #1** to the Fedora
 entry and keep Windows Boot Manager available. After testing both systems,
