@@ -60,22 +60,20 @@ follow the native browser link. Already signed-in machines only get
 
 ## Boot and encryption
 
-`fde` inspects the LUKS2, TPM2 and Secure Boot state read-only. Step 1 builds a
-signed Unified Kernel Image through Fedora's shim and, under Secure Boot,
-requests MOK enrollment; reboot into the image, then run the task again. Step 2
-binds the TPM policy and keeps the passphrase as the fallback. Status reports
-the recorded policy, offers renewal when measurements change, and `--remove`
-wipes only Nimbus's recorded enrollment. Sync and upgrades never enroll
-automatically.
+Disk encryption stays Fedora's: the LUKS2 root unlocks with its passphrase,
+shown by the Paper Dark boot theme. Nimbus enrolls no TPM policy and keeps no
+key material. After the passphrase, greetd starts the Hyprland session
+directly; the Noctalia greeter appears again after logout. The default
+keyring is passwordless by design so applications do not prompt; 1Password
+keeps its own unlock.
 
 `nvidia-mok` preserves existing signing keys, rebuilds NVIDIA modules that do
 not match the akmods certificate, refreshes the boot image and submits MOK
 enrollment after approval. If the akmods signing key pair does not exist yet,
-run `sudo kmodgenca -a` first. When `fde` also requests a MOK key, use the
-same temporary password for each import so one MOK manager session enrolls
-both at the next boot. Desktop only. Confirm at reboot under
-**Enroll MOK -> Continue -> Yes**, then verify with `nvidia-smi` and
-`mokutil --sb-state`. Never type a MOK password into Nimbus.
+run `sudo kmodgenca -a` first. It is the only MOK key. Do not skip the blue
+screen at the reboot: **Enroll MOK -> Continue -> Yes**, then verify with
+`nvidia-smi` and `mokutil --sb-state`. The driver does not load until the key
+is enrolled. Never type a MOK password into Nimbus.
 
 ## Network
 

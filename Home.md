@@ -67,7 +67,7 @@ See [Commands](Commands) for plans, approvals, updates and state, and
 
 - [Installation](Installation): Fedora choices and disk layout
 - [Commands](Commands): the everyday workflow
-- [Postinstall tasks](Postinstall): hostname, dictation, FDE, MOK and more
+- [Postinstall tasks](Postinstall): hostname, dictation, MOK and more
 - [Hardware](Hardware): BIOS, storage and dual boot
 - [Troubleshooting](Troubleshooting): common problems and recovery limits
 

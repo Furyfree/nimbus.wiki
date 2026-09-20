@@ -34,10 +34,9 @@ systems use; changing it can stop Windows from booting.
 Keep Secure Boot in its default configuration: Mode **Standard**, factory
 keys, and the default preset. Do not switch to a Custom/Maximum Security
 preset. MSI firmware with that combination has been observed to stop
-exposing Secure Boot to Linux: `mokutil --sb-state` reports unsupported,
-`bootctl` reports disabled (unsupported), and `nimbus postinstall fde`
-refuses TPM enrollment because the firmware mode cannot be confirmed. MOK
-enrollment and signed kernels work normally in Standard mode.
+exposing Secure Boot to Linux: `mokutil --sb-state` reports unsupported and
+`bootctl` reports disabled (unsupported). MOK enrollment and signed kernels
+work normally in Standard mode.
 
 Set **UEFI Hard Disk Drive BBS Priorities > Boot Option #1** to the Fedora
 entry and keep Windows Boot Manager available. After testing both systems,
@@ -75,8 +74,8 @@ Keep each operating system's EFI files on its own disk, including test
 installations. Fedora is the default; Windows stays selectable. A test
 installation must not replace the main Fedora boot files.
 
-Linux uses LUKS2 with Secure Boot; signed UKIs and TPM auto-unlock are
-optional and set up through `nimbus postinstall fde` (see
+Linux uses LUKS2 with Secure Boot; the disk passphrase unlocks it and the
+desktop session starts automatically. The only MOK key is NVIDIA's (see
 [Postinstall tasks](Postinstall)).
 
 The NAS is the backup destination. Keep ongoing backups for important files
