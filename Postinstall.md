@@ -60,15 +60,20 @@ follow the native browser link. Already signed-in machines only get
 
 ## Boot and encryption
 
-`fde` inspects the LUKS2, TPM2 and Secure Boot state read-only. The approved
-setup builds a signed Unified Kernel Image through Fedora's shim, enrolls a
-TPM policy and preserves the passphrase. Status reports the recorded policy,
-offers renewal when measurements change, and `--remove` wipes only Nimbus's
-recorded enrollment. Sync and upgrades never enroll automatically.
+`fde` inspects the LUKS2, TPM2 and Secure Boot state read-only. Step 1 builds a
+signed Unified Kernel Image through Fedora's shim and, under Secure Boot,
+requests MOK enrollment; reboot into the image, then run the task again. Step 2
+binds the TPM policy and keeps the passphrase as the fallback. Status reports
+the recorded policy, offers renewal when measurements change, and `--remove`
+wipes only Nimbus's recorded enrollment. Sync and upgrades never enroll
+automatically.
 
 `nvidia-mok` preserves existing signing keys, rebuilds NVIDIA modules that do
 not match the akmods certificate, refreshes the boot image and submits MOK
-enrollment after approval. Desktop only. Confirm at reboot under
+enrollment after approval. If the akmods signing key pair does not exist yet,
+run `sudo kmodgenca -a` first. When `fde` also requests a MOK key, use the
+same temporary password for each import so one MOK manager session enrolls
+both at the next boot. Desktop only. Confirm at reboot under
 **Enroll MOK -> Continue -> Yes**, then verify with `nvidia-smi` and
 `mokutil --sb-state`. Never type a MOK password into Nimbus.
 

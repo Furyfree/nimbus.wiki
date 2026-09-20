@@ -31,8 +31,9 @@ prints a one-time notice on the first sync.
 `nimbus postinstall status` may label a previously verified certificate
 "Previously verified" and show `nimbus postinstall nvidia-mok`. Run that as
 your normal user to request the read-only sudo check; completion stays in
-your own local state. Missing certificates stay blocked until akmods-keygen
-has generated the key pair, normally at the next boot.
+your own local state. If the signing key pair does not exist yet, generate it
+with `sudo kmodgenca -a`, then retry; missing certificates stay blocked until
+then.
 
 ## Lockscreen layout after GUI experiments
 
