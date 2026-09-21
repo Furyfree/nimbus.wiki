@@ -1,43 +1,19 @@
 # Nimbus
 
-Your Fedora workstation, from first boot to everyday maintenance.
+Nimbus is my Fedora setup: software, system settings and the commands to
+keep it maintained. Changes start with a preview and approval.
 
-Nimbus installs selected software, manages system configuration and shows
-changes before asking you to apply them. It targets Fedora 44 x86_64 with
-Hyprland and Noctalia. Chezmoi handles your dotfiles; Topgrade handles updates.
+Nimbus handles system configuration. Chezmoi applies the dotfiles, including
+shell and desktop settings. Topgrade runs software updates.
 
-## Start here
+**[Start installation](Installation)** with the prepared Fedora ISO, then
+install Nimbus and finish the setup tasks. Follow Next to learn the commands.
 
-| You want to... | Go to |
-| --- | --- |
-| Set up a fresh machine | [Installation](Installation) |
-| Use the prepared Fedora image | [Prebuilt ISO](Prebuilt-ISO) |
-| Sync or update an installed system | [Commands](Commands) |
-| Finish account, driver or desktop setup | [Postinstall](Postinstall) |
-| Check BIOS settings or disk layout | [Hardware](Hardware) |
-| Find a failure or recover | [Troubleshooting](Troubleshooting) |
+**[Already installed?](Commands)** Sync and update the machine, or go straight
+to [packages and profiles](Customization) or [troubleshooting](Troubleshooting).
 
-## Already installed?
+[Source code](https://github.com/Furyfree/nimbus)
 
-~~~sh
-nimbus status             # what needs attention
-nimbus sync --plan        # review system changes
-nimbus sync               # apply after approval
-nimbus sync --upgrade     # update Nimbus, sync, then upgrade software
-~~~
+---
 
-After an installation or reboot, start with:
-
-~~~sh
-nimbus postinstall status
-nimbus setup-notes
-~~~
-
-`setup-notes` remembers which guidance you have seen. It does not run the
-setup tasks for you.
-
-## About the project
-
-[Source](https://github.com/Furyfree/nimbus) ·
-[Open work](https://github.com/Furyfree/nimbus/blob/main/docs/TASKS.md) ·
-[Behavior contracts](https://github.com/Furyfree/nimbus/blob/main/docs/SPEC.md)
+**[Next: Install Fedora and Nimbus](Installation)**

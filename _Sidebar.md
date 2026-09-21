@@ -1,16 +1,24 @@
-# [Nimbus](Home)
+# Nimbus
 
-## Set up
+[Home](Home)
+
+## Setup
 
 - [Install Fedora and Nimbus](Installation)
-- [Use the prebuilt ISO](Prebuilt-ISO)
 - [Finish setup](Postinstall)
+- [Setup task reference](Postinstall-tasks)
 
-## Use and maintain
+## Everyday use
 
-- [Commands](Commands)
+- [Sync and updates](Commands)
+- [Channels](Commands#choose-stable-or-develop)
+- [Packages and profiles](Customization)
+
+## Help and alternatives
+
 - [Troubleshooting](Troubleshooting)
-- [Hardware reference](Hardware)
+- [Prepared ISO](Prebuilt-ISO)
+- [Manual Fedora setup](Manual-Fedora)
+- [Hardware](Hardware)
 
-[Source](https://github.com/Furyfree/nimbus) ·
-[Open work](https://github.com/Furyfree/nimbus/blob/main/docs/TASKS.md)
+[Source code](https://github.com/Furyfree/nimbus)

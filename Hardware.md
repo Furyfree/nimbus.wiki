@@ -1,16 +1,23 @@
 # Hardware
 
-Reference for the owner's desktop and the general dual-boot layout. Follow
-the Fedora disk layout in [Installation](Installation) for every Linux
-installation.
+<!-- markdownlint-configure-file
+{"MD033": {"allowed_elements": ["details", "summary"]}}
+-->
 
-[BIOS](#desktop-bios-msi-mpg-z690-edge-wifi) ·
-[Storage](#desktop-storage) · [Boot and backups](#boot-encryption-and-backups)
+Use these notes before installing on the desktop or changing its disks.
+The BIOS settings below are for the MSI MPG Z690 EDGE WIFI; skip that section
+on other machines.
+
+Keep your disk passphrase and recovery keys available. Return to the
+installation guide when the machine and target disk are ready.
 
 ## Desktop BIOS (MSI MPG Z690 EDGE WIFI)
 
 Start from defaults, press **F7** for Advanced Mode. Change or check these;
 leave matching values alone. Menu names vary with BIOS version.
+
+<details>
+<summary>Open the desktop BIOS settings</summary>
 
 | Menu | Setting | Value |
 | --- | --- | --- |
@@ -20,7 +27,7 @@ leave matching values alone. Menu names vary with BIOS version.
 | Settings > Security > Secure Boot | Secure Boot Mode | Standard |
 | Settings > Security > Secure Boot | Secure Boot Preset | Default / Standard |
 | Settings > Security > Trusted Computing | Security Device Support | Enable |
-| Settings > Security > Trusted Computing | TPM Device Selection | fTPM 2.0 |
+| Settings > Security > Trusted Computing | TPM Device Selection | TPM 2.0 |
 | Settings > Security > Trusted Computing | SHA256 PCR Bank | Enabled |
 | Settings > Security > Trusted Computing | Pending operation | None |
 | OC > CPU Features | Intel Virtualization Tech / VT-D | Enabled |
@@ -28,18 +35,15 @@ leave matching values alone. Menu names vary with BIOS version.
 | Settings > Boot | MSI Fast Boot and Fast Boot | Disabled |
 | Settings > Boot | Boot Option #1 | UEFI Hard Disk |
 
-Keep the factory Secure Boot keys and do not clear the TPM. Leave XMP
-disabled until the base installation is reliable. Inspect cooling and power
-limits before changing them; a water-cooler preset can raise them
-substantially. Preserve the storage mode (VMD/RAID/AHCI) the installed
-systems use; changing it can stop Windows from booting.
+</details>
 
-Keep Secure Boot in its default configuration: Mode **Standard**, factory
-keys, and the default preset. Do not switch to a Custom/Maximum Security
-preset. MSI firmware with that combination has been observed to stop
-exposing Secure Boot to Linux: `mokutil --sb-state` reports unsupported and
-`bootctl` reports disabled (unsupported). MOK enrollment and signed kernels
-work normally in Standard mode.
+Keep Secure Boot in **Standard** mode with its factory keys and default
+preset. Do not clear the TPM. A Custom/Maximum Security preset has prevented
+this board from exposing Secure Boot to Linux.
+
+Leave XMP disabled until installation is reliable. Check cooling and power
+limits before changing them. Keep the installed storage mode (VMD/RAID/AHCI);
+changing it can stop Windows from booting.
 
 Set **UEFI Hard Disk Drive BBS Priorities > Boot Option #1** to the Fedora
 entry and keep Windows Boot Manager available. After testing both systems,
@@ -60,16 +64,12 @@ on real hardware.
 | WD 500 GB NVMe | Linux testing | Per installation |
 | Seagate 2 TB HDD | Bulk storage | NTFS |
 
-Everyday rules:
+Keep the Windows SSDs independent. Leave Windows system and user folders in
+their normal locations; move game libraries through the application's own
+settings. Use the HDD for bulk storage, not your only backup.
 
-- Give Linux the largest SSD; keep projects, games, containers and VMs there.
-- Keep `Users`, `AppData`, `ProgramData` and `Program Files` in their normal
-  Windows locations. Put large game libraries on `D:` through the
-  application's own settings.
-- Keep the two Windows SSDs independent; do not stripe or span them.
-- Use the HDD for bulk storage only. It uses SMR recording.
-- Keep important files off the testing SSD; use VMs for ordinary
-  experiments and the physical SSD for graphics, suspend and boot tests.
+Keep important files off the testing SSD. Use VMs for ordinary experiments
+and the testing SSD for graphics, suspend and boot trials.
 
 ## Boot, encryption and backups
 
@@ -79,7 +79,7 @@ installation must not replace the main Fedora boot files.
 
 Linux uses LUKS2 with Secure Boot; the disk passphrase unlocks it and the
 desktop session starts automatically. The only MOK key is NVIDIA's (see
-[Postinstall tasks](Postinstall)).
+[NVIDIA setup](Postinstall-tasks#nvidia-and-disk-unlock)).
 
 The NAS is the backup destination. Keep ongoing backups for important files
 from both systems; the internal HDD is not the sole backup. Store the
@@ -88,3 +88,8 @@ BitLocker recovery key outside the encrypted disk.
 For the native Windows installation and WSL setup, the
 [win-setup](https://github.com/Furyfree/win-setup) repository owns the
 machine; Chezmoi owns its dotfiles.
+
+---
+
+**[Back: Installation](Installation)** |
+**[Next: Prepared ISO](Prebuilt-ISO)**

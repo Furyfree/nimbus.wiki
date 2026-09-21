@@ -1,97 +1,123 @@
-# Troubleshooting
+# Fix a problem
 
-Start with these read-only checks:
+<!-- markdownlint-configure-file
+{"MD033": {"allowed_elements": ["details", "summary"]}}
+-->
+
+Start with the check that matches the problem. These inspection commands
+report what they find; they do not repair the computer.
+
+## Check the computer and configuration
 
 ~~~sh
 nimbus doctor
-nimbus status
 ~~~
 
-| Symptom | Check |
-| --- | --- |
-| Sync stops before applying | [Repository checks](#sync-stops-on-a-repository) |
-| Engine and checkout disagree | [Channel drift](#wrong-channel-or-drift) |
-| NVIDIA driver does not load | [MOK enrollment](#mok-needs-sudo-or-is-unenrolled) |
-| Unlock prompt is missing | [Boot recovery](#boot-and-session-recovery) |
-| Lockscreen layout is wrong | [Lockscreen repair](#lockscreen-layout-after-gui-experiments) |
+Doctor checks the host and selected checkout, then explains failed checks
+and possible fixes. Run it when setup or sync stops unexpectedly.
+
+`nimbus status` summarizes pending system changes. Use `nimbus sync --plan`
+to see the proposed changes and what blocks them.
+
+If you edited definitions, `nimbus validate` checks their syntax, references
+and all machine selections. It does not install anything or prove the
+configuration works on hardware.
+
+`nimbus version` reports the installed engine version. `nimbus --version`
+is the shortcut. Check it when a command differs from these instructions.
 
 ## Sync stops on a repository
 
-Plain sync stops when a newer Nimbus engine exists:
+If the message says a newer Nimbus engine is available, use
+`nimbus sync --upgrade` to update it and continue with sync.
 
-~~~sh
-nimbus sync --upgrade
-~~~
+If the message names local edits or diverged history, inspect the checkout
+it names with `git status` from that directory. Commit and push changes you
+intend to keep, then retry. Nimbus will not stash, discard or commit them.
 
-Dirty, diverged or locally edited checkouts stop the run with the repository
-path. Commit, push or discard your changes yourself; Nimbus never stashes,
-resets or commits. Check `git -C <checkout> status` for the named repository.
+Selection commands deliberately leave changes in your machine file. See
+[keeping selection changes](Customization#choose-profiles).
 
 ## Wrong channel or drift
 
 ~~~sh
 nimbus channel
-./install.sh --channel stable
-./install.sh --channel develop
 ~~~
 
-The selector records the channel; the installer moves the checkout branch,
-engine and package repository together. On the first sync with a compatible
-engine, a schema-1 selector migrates to schema 2 on stable, preserving the
-checkout, machine and origin. The preview announces it; `--plan` does not
-write the migration.
+This shows whether the saved channel, checkout branch and engine package
+source agree. If they do not, use `nimbus channel switch stable` or
+`nimbus channel switch develop` for the channel you intend to use.
+
+If the installed engine does not yet have `channel switch`, run
+`./install.sh --channel stable` or `./install.sh --channel develop` from the
+Nimbus checkout. Switching requires a clean checkout and compatible state.
+
+If stable cannot read state written by develop, stay on develop until a
+compatible stable release is available. Do not edit state files to bypass
+that check.
 
 ## MOK needs sudo or is unenrolled
 
-`nimbus postinstall status` may label a previously verified certificate
-"Previously verified" and show `nimbus postinstall nvidia-mok`. Run that as
-your normal user to request the read-only sudo check; completion stays in
-your own local state. If the signing key pair does not exist yet, generate it
-with `sudo kmodgenca -a`, then retry; missing certificates stay blocked until
-then.
+If status says "Previously verified", Nimbus cannot currently recheck the
+certificate without authentication. Run `nimbus postinstall nvidia-mok` to
+review and approve that check.
+
+For missing keys or enrollment, follow the
+[NVIDIA setup steps](Postinstall-tasks#nvidia-and-disk-unlock). Enrollment
+alone does not prove the driver loads; check with `nvidia-smi` afterwards.
 
 ## Lockscreen layout after GUI experiments
 
+Run this in your unlocked Noctalia desktop, with its panels and lockscreen
+editor closed:
+
 ~~~sh
 nimbus postinstall noctalia-lockscreen --plan
-nimbus postinstall noctalia-lockscreen
 ~~~
 
-Run it inside the unlocked Noctalia session with panels and the lockscreen
-editor closed. It backs up settings under
-`${XDG_STATE_HOME:-~/.local/state}/nimbus/` (private; never commit or share
-them) and removes only `lockscreen_widgets` overrides. If Noctalia fails to
-restart, run `noctalia --daemon` from a desktop terminal.
+If the preview matches the repair you want, rerun without `--plan`. Nimbus
+backs up settings, removes only lockscreen layout overrides and restarts
+Noctalia. Your applications stay open; the bar briefly disappears.
+
+Backups are private files under `~/.local/state/nimbus` by default. Do not
+commit or share them. If Noctalia fails to restart, run `noctalia --daemon`
+from a desktop terminal.
 
 ## Boot and session recovery
 
-If the graphical unlock prompt fails, try the rescue entry under Previous
-kernels. Alternatively, press `e` on the default GRUB entry and remove `rhgb`
-for that boot to use a console prompt. Keep your disk passphrase available.
+If the graphical disk-unlock prompt fails, try the rescue entry under
+**Previous kernels**. To try a text prompt, press `e` on the default GRUB
+entry and remove `rhgb` for that boot. You still need the disk passphrase.
 
-For a broken desktop, try `Ctrl + Alt + F3` to log in through a TTY. Correct
-the relevant Nimbus definition or dotfile, review the plan, then apply.
-Fedora rescue tools or installation media are needed when the system cannot
-boot. Nimbus does not provide automatic rollback.
+If the desktop fails, press `Ctrl + Alt + F3` for a text login. Correct the
+relevant configuration, preview it, then apply. If Fedora cannot boot, use
+Fedora rescue tools or installation media.
 
-## Recovery limits
+Snapshots do not replace backups. Nimbus does not automatically roll back;
+boot files, EFI entries, home directories and application data outside the
+root snapshot need separate recovery. Test a restore in a disposable VM
+before relying on it.
 
-Native Snapper creates bounded snapshots around system changes, with a
-six-snapshot retention target. Native pair and active-snapshot rules can
-keep more; this is not a disk-space cap. Boot files, EFI entries, user data
-and native application state are outside snapshots, and there is no automatic
-rollback. The LUKS passphrase and Fedora's GRUB entries remain the fallback
-boot path. Test recovery behavior on a disposable system before relying on
-it.
+<details>
+<summary>Find configuration, run records and snapshots</summary>
 
-## Where things live
+`~/.config/nimbus/config.toml` records your machine, checkout and channel.
+The default checkout is `~/.local/share/nimbus`.
 
-| What | Location |
-| --- | --- |
-| Selector (identity, channel) | `~/.config/nimbus/config.toml` |
-| Definitions checkout | `~/.local/share/nimbus` |
-| User state (notes, task evidence, notices) | `$XDG_STATE_HOME/nimbus` |
-| Run records | `$XDG_STATE_HOME/nimbus/runs` |
-| Verified operations (receipts) | `/var/lib/nimbus` |
+`~/.local/state/nimbus/runs` contains private run records for init, sync and
+upgrades. Failure reports also show the relevant record path. Records
+contain timing and outcomes, not captured command output or credentials.
 
-[Command reference](Commands) · [Postinstall tasks](Postinstall)
+`~/.local/state/nimbus` also holds setup acknowledgments and notes. If you
+set `XDG_STATE_HOME`, use that directory instead of `~/.local/state`.
+Nimbus records verified system changes under `/var/lib/nimbus`.
+
+Snapper aims to retain six snapshots around system changes. Pair and active
+snapshot rules may keep more; the number is not a disk-space limit.
+
+</details>
+
+---
+
+**[Previous: Customize your setup](Customization)** |
+**[Next: Return to the start](Home)**

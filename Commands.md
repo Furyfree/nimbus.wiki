@@ -1,100 +1,146 @@
-# Commands
+# Everyday use
 
-[Inspect](#status-and-previews) · [Sync](#apply) ·
-[Update](#update-software) · [Selection](#machine-shell-and-channel) ·
-[JSON](#json)
+Run Nimbus from a terminal as the normal user. It remembers the machine and
+checkout, so the current directory does not matter.
 
-Use `nimbus COMMAND --help` for flags and examples.
+| Command | Use it to |
+| --- | --- |
+| `nimbus sync` | Fetch and apply the selected setup |
+| `nimbus sync --upgrade` | Update Nimbus, sync, then update software |
+| `nimbus upgrade` | Run software updates through Topgrade |
 
-## Status and previews
+[Preview](#preview-changes) · [Sync](#apply-the-setup) ·
+[Updates](#sync-and-update) · [Channels](#choose-stable-or-develop) ·
+[Options](#options-and-output) · [Browser](#open-a-browser-or-webapp)
+
+## Check what needs attention
 
 ~~~sh
 nimbus status
-nimbus sync --plan
-nimbus sync --plan --verbose
-nimbus doctor
 ~~~
 
-`status`, `doctor`, `channel` and previews are read-only: no sudo, no
-repository fetch, no state writes. `--plan` uses local definitions.
-Add `--verbose` for full policy, resource and diagnostic detail.
+This compares the selected setup with the computer and reports missing
+packages, pending settings and anything blocking sync. It changes nothing.
 
-`nimbus setup-notes` displays guidance and records the revisions you have
-seen. Use `nimbus setup-notes --json` to read it without updating that history.
+## Preview changes
 
-## Apply
+~~~sh
+nimbus sync --plan
+~~~
+
+`--plan` (`-p`) shows proposed changes using local files and cached package
+information. It changes nothing, downloads nothing and does not ask for
+sudo. Add `--verbose` for the full details.
+
+## Apply the setup
 
 ~~~sh
 nimbus sync
 ~~~
 
-Sync requests sudo first, checks fresh Nimbus RPM metadata, updates the clean
-Nimbus and Chezmoi repositories, reconciles the system, and applies Chezmoi
-once. Plain sync stops when a newer engine is available and points at
-`nimbus sync --upgrade`.
+Sync fetches the Nimbus and dotfiles repositories, makes software and system
+settings match the selection, then applies the dotfiles through Chezmoi.
+It asks for sudo and approval before applying the system changes.
 
-Both repositories must be clean and track the approved origin. Local edits,
-local-only commits or diverged history stop the run with the repository path
-and repair advice; Nimbus never stashes, resets or commits for you.
+Sync can install or remove software to match the selection. General software
+updates need `--upgrade`. If a newer Nimbus engine is available, sync stops
+and asks for that option. [Local checkout edits](Troubleshooting#sync-stops-on-a-repository)
+also need resolving before sync can continue.
 
-Approvals are separate: native DNF transactions, system changes and Chezmoi
-apply each ask on their own. Unchanged checks need no approval. `--yes`
-approves automation; it never forces file conflicts, confirms manual GUI
-setup, or opts into SSH integration. Previews never request sudo.
-
-## Update software
+## Sync and update
 
 ~~~sh
-nimbus upgrade
-nimbus upgrade --system --plan
 nimbus sync --upgrade
 ~~~
 
-`sync --upgrade` upgrades Nimbus first when needed, verifies and restarts the
-executable, syncs configuration once, then runs Topgrade once. Its callback
-is `nimbus upgrade --system`; there is no second apply. When DNF and system
-Flatpak metadata are both current, the transaction and its snapshots are
-skipped. Failed metadata checks stop the upgrade.
+This is the full maintenance run: update Nimbus and restart into it when
+needed, sync the setup, then run Topgrade once. Topgrade updates software
+through the tools enabled in its configuration.
 
-## Package sources
+`nimbus sync --upgrade --plan` previews this workflow using local information.
+It cannot show changes that a later download will introduce.
 
-Selected RPMs install and upgrade only from their declared sources. A package
-already installed from another repository gets a reviewed source-correction
-plan, including a downgrade or reinstall when necessary. Nimbus stops if the
-declared source cannot provide the package instead of falling back.
+## Update software only
 
-## Run records
+~~~sh
+nimbus upgrade
+~~~
 
-Init, sync and upgrades keep private records under
-`$XDG_STATE_HOME/nimbus/runs` (default `~/.local/state/nimbus/runs`). Records
-identify the engine, machine, definitions commit, timings and outcome, and
-exclude command output, error bodies, arguments and credentials. The latest
-20 completed or abandoned records are retained; one record is limited to
-64 KiB. Failures and verbose reports show the path.
+This starts Topgrade with its configuration and prompts. It does not run the
+full Nimbus and dotfiles sync. `nimbus upgrade --plan` shows the Topgrade
+command it would run, rather than a list of pending software updates.
 
-## Output
+For system packages and system-wide Flatpaks only:
 
-Nimbus highlights success, pending work, failures and actions, and wraps text
-to the terminal width. Pipes, redirected output and JSON stay plain. Set
-`NO_COLOR=1` to disable colors; native tools keep their own output.
+~~~sh
+nimbus upgrade --system
+~~~
 
-## Machine, shell and channel
+Topgrade also uses this command for its Nimbus system update step. Add
+`--plan` to preview system updates or `--yes` to approve them automatically.
+Plain `nimbus upgrade` does not accept `--yes`; pass Topgrade's own options
+after `--`. For example, `nimbus upgrade -- --help` shows its help.
 
-The selector at `~/.config/nimbus/config.toml` records only the checkout,
-machine, origin and channel. A machine manifest may set `shell = "bash"` or
-`shell = "zsh"`; approve the change with sync and log out and back in.
+## Choose stable or develop
 
-Use `nimbus profiles`, `nimbus components` and `nimbus packages` to inspect
-or change selections; their `--help` describes add/remove and plan options.
-An approved selection edit writes the machine manifest before syncing.
+~~~sh
+nimbus channel
+~~~
 
-`nimbus channel` shows the engine track and any checkout or repository
-drift. Use `nimbus channel switch stable` or `nimbus channel switch develop`
-to switch after confirmation. See [channel switching](Installation#channels).
+This shows the saved channel and checks that the checkout and package source
+agree. Stable follows releases; develop follows ongoing work.
 
-## JSON
+To switch to develop:
 
-Read-only commands support JSON. Mutation with `--json` requires `--yes`;
-the combined upgrade and channel switching do not support JSON.
+~~~sh
+nimbus channel switch develop
+~~~
 
-[Finish setup](Postinstall) · [Troubleshooting](Troubleshooting)
+To return to stable:
+
+~~~sh
+nimbus channel switch stable
+~~~
+
+The switch asks for approval before changing the checkout and engine
+package. It does nothing if they already match. Run `nimbus sync` afterwards
+to apply the setup. Local edits and incompatible older state block a switch.
+
+Older releases may lack `channel switch`. Check `nimbus version` and
+`nimbus channel --help`; the [installer fallback](Troubleshooting#wrong-channel-or-drift)
+covers those installations.
+
+## Options and output
+
+`--help` (`-h`) explains a command's options, for example
+`nimbus sync --help`. Run `nimbus` for the command list.
+
+`--yes` (`-y`) approves automated changes where supported. With
+`sync --upgrade`, that includes Topgrade. Passwords, file conflicts and
+manual sign-in can still need input.
+
+`nimbus status --json` (`-j`) returns structured output for scripts. Applying
+changes with JSON, such as `nimbus sync --json --yes`, still needs `--yes`.
+Channel switching, browser launches, Topgrade upgrades and `sync --upgrade`
+do not support JSON output.
+
+`nimbus sync --plan --machine vm` previews the VM selection against this
+computer; it does not connect to a VM or change the saved selection.
+`--checkout /path/to/nimbus` selects another local definitions checkout.
+
+## Open a browser or webapp
+
+`nimbus launch browser` opens the configured browser. Add a URL to open a
+page, or `--private` for a private window:
+
+~~~sh
+nimbus launch browser --private https://example.org
+~~~
+
+`nimbus launch webapp https://example.org` opens an app-style window using a
+supported browser. It also accepts `--private`.
+
+---
+
+**[Previous: Finish setup](Postinstall)** |
+**[Next: Customize the setup](Customization)**

@@ -1,7 +1,7 @@
-# Prebuilt ISO
+# Install from the prebuilt ISO
 
-Use the prepared Fedora image for a fresh installation with the Nimbus disk
-layout. It installs Fedora; you install Nimbus afterwards.
+The prepared Fedora image includes the Nimbus disk layout. Install Fedora
+from it, then return to the Nimbus install commands.
 
 ## Get the image
 
@@ -13,7 +13,13 @@ In the download directory, verify before writing USB media:
 sha256sum -c SHA256SUMS
 ~~~
 
-Write the verified image with Fedora Media Writer. Follow the repository's
+The checksum checks that your downloaded image matches the release. Continue
+only when the check for your image says `OK`.
+
+## Install Fedora
+
+Write the verified image to a USB drive with Fedora Media Writer. Boot that
+drive in UEFI mode. Follow the repository's
 [installation instructions](https://github.com/Furyfree/fedora-iso#install)
 for the disk-selection prompt.
 
@@ -21,10 +27,15 @@ for the disk-selection prompt.
 > Destination after the prepared layout has been selected.
 
 For manual partitioning or an existing dual-boot disk, follow the
-[Fedora setup guide](Installation#fedora-setup). Check your machine's
+[manual Fedora guide](Manual-Fedora). Check the machine's
 [hardware and storage notes](Hardware) before changing partitions.
 
 ## Continue with Nimbus
 
-Finish Fedora's account, passphrase and network prompts. Reboot, remove the
-installation media, then [install Nimbus](Installation#install-nimbus).
+Finish Fedora's account, passphrase and network prompts. Reboot and remove
+the installation media. Your next step is to install Nimbus from a terminal.
+
+---
+
+**[Back: Installation](Installation)** |
+**[Next: Install Nimbus](Installation#install-nimbus)**
