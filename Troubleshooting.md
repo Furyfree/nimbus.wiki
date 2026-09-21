@@ -1,6 +1,19 @@
 # Troubleshooting
 
-Start with `nimbus doctor` and `nimbus status`; both are read-only.
+Start with these read-only checks:
+
+~~~sh
+nimbus doctor
+nimbus status
+~~~
+
+| Symptom | Check |
+| --- | --- |
+| Sync stops before applying | [Repository checks](#sync-stops-on-a-repository) |
+| Engine and checkout disagree | [Channel drift](#wrong-channel-or-drift) |
+| NVIDIA driver does not load | [MOK enrollment](#mok-needs-sudo-or-is-unenrolled) |
+| Unlock prompt is missing | [Boot recovery](#boot-and-session-recovery) |
+| Lockscreen layout is wrong | [Lockscreen repair](#lockscreen-layout-after-gui-experiments) |
 
 ## Sync stops on a repository
 
@@ -23,8 +36,10 @@ nimbus channel
 ~~~
 
 The selector records the channel; the installer moves the checkout branch,
-engine and package repository together. Upgrading from a pre-channel engine
-prints a one-time notice on the first sync.
+engine and package repository together. On the first sync with a compatible
+engine, a schema-1 selector migrates to schema 2 on stable, preserving the
+checkout, machine and origin. The preview announces it; `--plan` does not
+write the migration.
 
 ## MOK needs sudo or is unenrolled
 
@@ -48,11 +63,23 @@ editor closed. It backs up settings under
 them) and removes only `lockscreen_widgets` overrides. If Noctalia fails to
 restart, run `noctalia --daemon` from a desktop terminal.
 
+## Boot and session recovery
+
+If the graphical unlock prompt fails, try the rescue entry under Previous
+kernels. Alternatively, press `e` on the default GRUB entry and remove `rhgb`
+for that boot to use a console prompt. Keep your disk passphrase available.
+
+For a broken desktop, try `Ctrl + Alt + F3` to log in through a TTY. Correct
+the relevant Nimbus definition or dotfile, review the plan, then apply.
+Fedora rescue tools or installation media are needed when the system cannot
+boot. Nimbus does not provide automatic rollback.
+
 ## Recovery limits
 
 Native Snapper creates bounded snapshots around system changes, with a
-six-snapshot retention. Boot files, EFI entries, user data and native
-application state are outside snapshots, and there is no automatic
+six-snapshot retention target. Native pair and active-snapshot rules can
+keep more; this is not a disk-space cap. Boot files, EFI entries, user data
+and native application state are outside snapshots, and there is no automatic
 rollback. The LUKS passphrase and Fedora's GRUB entries remain the fallback
 boot path. Test recovery behavior on a disposable system before relying on
 it.
@@ -67,5 +94,4 @@ it.
 | Run records | `$XDG_STATE_HOME/nimbus/runs` |
 | Verified operations (receipts) | `/var/lib/nimbus` |
 
-Read-only questions: [Commands](Commands). Contracts, ownership and security
-limits: [SPEC.md](https://github.com/Furyfree/nimbus/blob/main/docs/SPEC.md).
+[Command reference](Commands) · [Postinstall tasks](Postinstall)

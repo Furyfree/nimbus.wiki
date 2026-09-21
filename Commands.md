@@ -1,6 +1,10 @@
 # Commands
 
-Everyday use of Nimbus. Every mutation follows a preview and approval.
+[Inspect](#status-and-previews) · [Sync](#apply) ·
+[Update](#update-software) · [Selection](#machine-shell-and-channel) ·
+[JSON](#json)
+
+Use `nimbus COMMAND --help` for flags and examples.
 
 ## Status and previews
 
@@ -11,9 +15,12 @@ nimbus sync --plan --verbose
 nimbus doctor
 ~~~
 
-`status`, `doctor`, `channel`, `setup-notes` and previews are read-only: no
-sudo, no repository fetch, no state writes. `--plan` uses local definitions.
+`status`, `doctor`, `channel` and previews are read-only: no sudo, no
+repository fetch, no state writes. `--plan` uses local definitions.
 Add `--verbose` for full policy, resource and diagnostic detail.
+
+`nimbus setup-notes` displays guidance and records the revisions you have
+seen. Use `nimbus setup-notes --json` to read it without updating that history.
 
 ## Apply
 
@@ -77,10 +84,17 @@ The selector at `~/.config/nimbus/config.toml` records only the checkout,
 machine, origin and channel. A machine manifest may set `shell = "bash"` or
 `shell = "zsh"`; approve the change with sync and log out and back in.
 
+Use `nimbus profiles`, `nimbus components` and `nimbus packages` to inspect
+or change selections; their `--help` describes add/remove and plan options.
+An approved selection edit writes the machine manifest before syncing.
+
 `nimbus channel` shows the engine track and any checkout or repository
-drift. Switch with `./install.sh --channel stable|develop` from the checkout.
+drift. Use `nimbus channel switch stable` or `nimbus channel switch develop`
+to switch after confirmation. See [channel switching](Installation#channels).
 
 ## JSON
 
 Read-only commands support JSON. Mutation with `--json` requires `--yes`;
-the combined upgrade does not support JSON.
+the combined upgrade and channel switching do not support JSON.
+
+[Finish setup](Postinstall) · [Troubleshooting](Troubleshooting)

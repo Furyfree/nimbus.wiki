@@ -1,7 +1,11 @@
 # Postinstall tasks
 
-Guided setup that runs after Nimbus itself is installed and synced. Each task
-previews its native changes, asks for approval, and verifies completion.
+Finish these tasks after installing and syncing Nimbus. Start with status;
+run only the tasks applicable to your machine.
+
+[Accounts](#account-and-desktop) · [Machine](#machine-identity) ·
+[Boot](#boot-and-encryption) · [Network](#network) ·
+[Applications](#local-agents-and-applications)
 
 ~~~sh
 nimbus postinstall                # list tasks
@@ -9,7 +13,7 @@ nimbus postinstall status         # compact checklist
 nimbus postinstall TASK --help    # what one task changes and checks
 nimbus postinstall TASK --plan    # read-only preview
 nimbus postinstall TASK           # run it
-nimbus setup-notes                # all applicable guidance, read-only
+nimbus setup-notes                # show guidance and remember it
 ~~~
 
 Completion is recorded only when verification passes. `--yes` approves
@@ -17,22 +21,32 @@ automation, never manual GUI readiness. `--mark-done` confirms a manual
 prerequisite without installing anything and still verifies existing setup.
 `--reset` clears that task's local evidence without undoing configuration.
 Status rechecks native configuration, so old completion cannot hide missing
-files. Reboot and logout requirements appear as notices.
+files. A stopped service can still be configured; a previous verification
+is not proof that it is running now. Reboot and logout appear as notices.
+`setup-notes --json` reads guidance without marking it seen.
 
 ## Account and desktop
+
+### 1Password
 
 `onepassword` guides 1Password's GUI prerequisites and verifies the selected
 SSH/Git integration through Chezmoi. It never puts secrets in dotfiles.
 `--diff` prints the private diff during guided setup.
 
+### Account picture
+
 `account-picture` registers `~/.config/noctalia/assets/profile-picture.jpg`
 for the invoking user through AccountsService. Apply Chezmoi first.
+
+### Lockscreen
 
 `noctalia-lockscreen` restores the managed lockscreen layout after GUI
 experiments. Run it in the unlocked desktop session with panels and the
 lockscreen editor closed. It backs up settings privately, removes only
 `lockscreen_widgets` overrides, and restarts Noctalia. Normal sync never does
 this repair.
+
+### Plugins
 
 `noctalia-plugins` checks the enabled plugin selection against the running
 shell and updates affected sources through Noctalia's native commands. Retry
@@ -42,6 +56,12 @@ after a failed download. Chezmoi and Noctalia own the selection.
 so `~/.config/hypr/plugins.toml` supplies the selection, then run it inside
 the active Hyprland session. HyprPM keeps its own trust and administrator
 prompts.
+
+### Fingerprint
+
+`fingerprint` asks before activating an idle fprintd daemon or starting native
+enrollment. Status never starts it. Existing enrollment can satisfy setup;
+this does not establish that fingerprint login works in the greeter.
 
 ## Machine identity
 
@@ -87,12 +107,29 @@ Nimbus keeps no copy. Previews and status are offline and never unlock
 
 ## Local agents and applications
 
+### Agent proxy
+
 `agent-proxy` registers a localhost provider for the GitHub Copilot desktop
 app. Apply Chezmoi first so Mise installs the agent CLIs. It builds the
 checksum-pinned upstream source with a reviewed patch and registers the
 provider through Copilot's own API and credential store. `sync --upgrade`
 refreshes models after successful Topgrade updates.
 
+Use `agent-proxy --uninstall` to remove the native installation, including
+after deselecting Copilot. It preserves Copilot, credentials and configuration.
+If Copilot is closed, follow the report to remove its stale provider entry.
+`--reset` disables refresh without uninstalling.
+
+### Zeron
+
+`zeron` opts into the daemon. Without opt-in, sync offers native daemon
+removal. Use `zeron --disable` to stop using the daemon; the GUI and native
+credentials remain. `--reset` only clears task evidence.
+
+### Application helpers
+
 `copilot`, `wowup` and `proton-cachyos` run their native helper installers.
 Start Steam once before Proton-CachyOS; ProtonPlus owns installation and
 rolling updates. COPR helpers own downloads, verification and removal.
+
+[Everyday commands](Commands) · [Troubleshooting](Troubleshooting)

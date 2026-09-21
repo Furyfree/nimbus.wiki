@@ -4,6 +4,9 @@ Reference for the owner's desktop and the general dual-boot layout. Follow
 the Fedora disk layout in [Installation](Installation) for every Linux
 installation.
 
+[BIOS](#desktop-bios-msi-mpg-z690-edge-wifi) ·
+[Storage](#desktop-storage) · [Boot and backups](#boot-encryption-and-backups)
+
 ## Desktop BIOS (MSI MPG Z690 EDGE WIFI)
 
 Start from defaults, press **F7** for Advanced Mode. Change or check these;
